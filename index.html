@@ -189,7 +189,7 @@ button.pay.alt{background:var(--gold);color:#241a10}
       <div id="pay-unlocked" hidden>
         <p>✅ 已解鎖完整報告<span id="pay-done-note"></span>。你可以閱讀下方全部解析，或下載完整報告檔案留存：</p>
         <p><button class="pay alt" id="download-report" type="button">下載完整報告（另存 PDF）</button></p>
-        <p class="muted" style="font-size:.9rem">點「下載完整報告」會開啟列印畫面，請在目的地選擇「另存為 PDF」即可產生完整報告檔案（內容包含全息圖與全部解析）。</p>
+        <p class="muted" style="font-size:.9rem">點「下載完整報告」會直接下載完整報告檔案（HTML，可用瀏覽器開啟、列印成 PDF，內容包含全息圖與全部解析）。</p>
       </div>
     </div>
 
@@ -493,7 +493,14 @@ get("pay-confirm").addEventListener("click",()=>{
   applyUnlock();
   get("paywall").scrollIntoView({block:"start",behavior:"smooth"});
 });
-get("download-report").addEventListener("click",()=>{ window.print(); });
+get("download-report").addEventListener("click",()=>{
+  const chart=document.querySelector("#results svg");
+  const cards=[...document.querySelectorAll("#results .card")].filter(c=>!c.classList.contains("no-print")).map(c=>c.outerHTML).join("");
+  const html="<!DOCTYPE html><html lang=\"zh-Hant\"><head><meta charset=\"utf-8\"><title>天賦數字完整報告</title><style>body{font-family:'Noto Sans TC',sans-serif;background:#fff;color:#222;line-height:1.8;padding:24px;max-width:820px;margin:auto}.card{border:1px solid #ddd;border-radius:12px;padding:18px;margin:16px 0;page-break-inside:avoid}h2{margin-top:0}.big-num{font-size:2rem}button{display:none}</style></head><body><h1>數字主人｜天賦數字完整報告</h1>"+cards+"</body></html>";
+  const blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="天賦數字完整報告.html"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
 
 get("example").textContent="例如 1970 年 7 月 17 日出生：主性格 5，事業動機碼 876、內在家庭碼 178、坐鎮碼 685。";
 </script>
