@@ -483,7 +483,10 @@ function applyUnlock(){
   const l5=localStorage.getItem(LAST5_KEY);
   if(l5) get("pay-done-note").textContent=`（解鎖碼 ${l5}）`;
 }
-try{ if(localStorage.getItem(UNLOCK_KEY)==="1") applyUnlock(); }catch(e){}
+try{
+  if(new URLSearchParams(location.search).has("reset")){ localStorage.removeItem(UNLOCK_KEY); localStorage.removeItem(LAST5_KEY); }
+  else if(localStorage.getItem(UNLOCK_KEY)==="1") applyUnlock();
+}catch(e){}
 get("pay-start").addEventListener("click",()=>{
   get("pay-step2").hidden=false;
   get("pay-last5").focus();
