@@ -516,10 +516,6 @@ get("download-report").addEventListener("click",async()=>{
   }
   btn.textContent=orig; btn.disabled=false;
 });
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="天賦數字完整報告.html"; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-});
-
 get("example").textContent="例如 1970 年 7 月 17 日出生：主性格 5，事業動機碼 876、內在家庭碼 178、坐鎮碼 685。";
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
