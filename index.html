@@ -178,16 +178,19 @@ button.pay.alt{background:var(--gold);color:#241a10}
         <h3>解鎖步驟</h3>
         <ol>
           <li>先將 NT$200 匯款至上方中國信託（822）帳號 159540190855。</li>
-          <li>匯款完成後，點下方「我已匯款，產生完整報告」。</li>
-          <li>將匯款截圖傳到官方 LINE <a href="https://line.me/R/ti/p/@866lmthj" target="_blank" rel="noopener">@866lmthj</a>，老師確認入帳後會給你一組解鎖碼。</li><li>輸入解鎖碼，立即解鎖全部內容並產生完整報告。</li>
+          <li>匯款完成後，在下方填入你的匯款帳號<strong>末五碼</strong>，點「傳送末五碼到官方 LINE」回傳給老師。</li>
+          <li>將匯款截圖傳到官方 LINE（<a href="https://line.me/R/ti/p/@866lmthj" target="_blank" rel="noopener">@866lmthj</a>），老師確認入帳後會給你一組解鎖碼。</li><li>輸入解鎖碼，立即解鎖全部內容並產生完整報告。</li>
         </ol>
-        <p><button class="pay" id="pay-start" type="button">我已匯款，產生完整報告</button></p>
+        <div class="field"><label for="pay-my-last5">我的匯款帳號末五碼（5 位數字）</label>
+          <input id="pay-my-last5" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="請輸入末五碼"></div>
+        <p><button class="pay" id="pay-report" type="button" style="background:#06c755;color:#fff;border:none">傳送末五碼到官方 LINE 回報</button> <span class="error" id="pay-report-error"></span></p>
+        <p><button class="pay" id="pay-start" type="button">我已收到解鎖碼，輸入解鎖</button></p>
         <div id="pay-step2" hidden>
           <div class="field"><label for="pay-last5">解鎖碼（向老師索取）</label>
           <input id="pay-last5" type="text" autocomplete="off" maxlength="8" placeholder="請輸入解鎖碼" style="text-transform:uppercase"></div>
           <p style="margin-top:12px"><button class="pay alt" id="pay-confirm" type="button">確認解鎖</button> <span class="error" id="pay-error"></span></p>
         </div>
-        <p class="muted" style="font-size:.9rem">匯款後請將截圖傳至官方 LINE <a href="https://line.me/R/ti/p/@866lmthj" target="_blank" rel="noopener">@866lmthj</a>，老師確認入帳後提供解鎖碼，一組解鎖碼限本人使用。解鎖狀態儲存在本裝置瀏覽器（localStorage），同一裝置下次開啟仍然有效；更換裝置或清除瀏覽資料後需重新輸入解鎖碼。</p>
+        <p class="muted" style="font-size:.9rem">匯款後請將截圖傳至官方 LINE @866lmthj，老師確認入帳後提供解鎖碼，一組解鎖碼限本人使用。解鎖狀態儲存在本裝置瀏覽器（localStorage），同一裝置下次開啟仍然有效；更換裝置或清除瀏覽資料後需重新輸入解鎖碼。</p>
       </div>
       <div id="pay-unlocked" hidden>
         <p>✅ 已解鎖完整報告<span id="pay-done-note"></span>。你可以閱讀下方全部解析，或下載完整報告檔案留存：</p>
@@ -402,6 +405,7 @@ function render(y,m,d,fy){
   const r=compute(y,m,d);
   const main=NUM[r.O];
   get("result-sub").textContent=`${y} 年 ${m} 月 ${d} 日出生｜生日數字（日・月・年）：${r.ds.split("").join(" ")}`;
+  window.__lastBirth=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
   get("chart").innerHTML=chartSVG(r);
   get("headline-codes").innerHTML=CODE_META.map(([key,name,desc],i)=>
     `<div class="code-item"><div class="code">${r.codes[key]}</div><div class="cname">${i+1}) ${name}</div><p>${desc}</p></div>`).join("");
@@ -487,6 +491,14 @@ try{
   if(new URLSearchParams(location.search).has("reset")){ localStorage.removeItem(UNLOCK_KEY); localStorage.removeItem(LAST5_KEY); }
   else if(localStorage.getItem(UNLOCK_KEY)==="1") applyUnlock();
 }catch(e){}
+get("pay-report").addEventListener("click",()=>{
+  const v=get("pay-my-last5").value.trim();
+  if(!/^\d{5}$/.test(v)){ get("pay-report-error").textContent="請輸入 5 位數字的末五碼。"; return; }
+  get("pay-report-error").textContent="";
+  const bd=(window.__lastBirth||"");
+  const msg=`我已匯款 NT$200（天賦數字完整報告）\n匯款帳號末五碼：${v}`+(bd?`\n我的生日：${bd}`:"");
+  window.open("https://line.me/R/msg/text/?"+encodeURIComponent(msg),"_blank");
+});
 get("pay-start").addEventListener("click",()=>{
   get("pay-step2").hidden=false;
   get("pay-last5").focus();
