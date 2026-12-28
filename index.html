@@ -176,15 +176,15 @@ button.pay.alt{background:var(--gold);color:#241a10}
         <ol>
           <li>先將 NT$200 匯款至上方中國信託（822）帳號 159540190855。</li>
           <li>匯款完成後，點下方「我已匯款，產生完整報告」。</li>
-          <li>輸入你的匯款帳號後五碼，立即解鎖全部內容並產生完整報告。</li>
+          <li>將匯款截圖傳到官方 LINE，老師確認入帳後會給你一組解鎖碼。</li><li>輸入解鎖碼，立即解鎖全部內容並產生完整報告。</li>
         </ol>
         <p><button class="pay" id="pay-start" type="button">我已匯款，產生完整報告</button></p>
         <div id="pay-step2" hidden>
-          <div class="field"><label for="pay-last5">匯款帳號後五碼（5 位數字）</label>
-          <input id="pay-last5" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="請輸入後五碼"></div>
+          <div class="field"><label for="pay-last5">解鎖碼（向老師索取）</label>
+          <input id="pay-last5" type="text" autocomplete="off" maxlength="8" placeholder="請輸入解鎖碼" style="text-transform:uppercase"></div>
           <p style="margin-top:12px"><button class="pay alt" id="pay-confirm" type="button">確認解鎖</button> <span class="error" id="pay-error"></span></p>
         </div>
-        <p class="muted" style="font-size:.9rem">解鎖為匯款後自助流程，請先完成匯款再進行解鎖。後五碼僅記錄於你自己的裝置作為解鎖憑記顯示，不會傳送到任何伺服器。解鎖狀態儲存在本裝置瀏覽器（localStorage），同一裝置下次開啟仍然有效；更換裝置或清除瀏覽資料後需重新輸入。</p>
+        <p class="muted" style="font-size:.9rem">匯款後請將截圖傳至官方 LINE，老師確認入帳後提供解鎖碼，一組解鎖碼限本人使用。解鎖狀態儲存在本裝置瀏覽器（localStorage），同一裝置下次開啟仍然有效；更換裝置或清除瀏覽資料後需重新輸入解鎖碼。</p>
       </div>
       <div id="pay-unlocked" hidden>
         <p>✅ 已解鎖完整報告<span id="pay-done-note"></span>。你可以閱讀下方全部解析，或下載完整報告檔案留存：</p>
@@ -478,16 +478,20 @@ function applyUnlock(){
   if(pl) pl.hidden=true;
   if(pu) pu.hidden=false;
   const l5=localStorage.getItem(LAST5_KEY);
-  if(l5) get("pay-done-note").textContent=`（解鎖憑記：匯款帳號後五碼 ${l5}）`;
+  if(l5) get("pay-done-note").textContent=`（解鎖碼 ${l5}）`;
 }
 try{ if(localStorage.getItem(UNLOCK_KEY)==="1") applyUnlock(); }catch(e){}
 get("pay-start").addEventListener("click",()=>{
   get("pay-step2").hidden=false;
   get("pay-last5").focus();
 });
-get("pay-confirm").addEventListener("click",()=>{
-  const v=get("pay-last5").value.trim();
-  if(!/^\d{5}$/.test(v)){ get("pay-error").textContent="請輸入 5 位數字的匯款帳號後五碼。"; return; }
+const CODE_HASHES=new Set(["d7ed59ab88a5d1629dbbd340d91cfb57d5d845f6d0be6cffe1a2c9420d6f7e05", "c144c2d90508520ba16aded861dcc8687b1d1221cec50877bcb32fc07d789897", "f5de95d77cc6a69f356b9d33e1f90a9cd8e5cb408207c6188eab1d719ba1f0f7", "e91c5e309bcea281ffb08b183c8bf56cff79c1bbc99a8e7c2a7d67e4cb3cdfc4", "7f951d689025f90acd7e75d0696423a04b6fd8987b74341d9a154d84b2923e93", "4ccfdd20d5dbc9d60428fd6f3de8b6278f8886598b7639991b7bc8a6c0bb94a5", "de01c6c2696e66e87675c72648762935f0086eb2b724f6914b845e2276367573", "af4135db0c893c59c28a1b42f13018d342fe7102724c2b8c0b7c7469e54b9a9b", "4c3c1c9a992cc597903d2bfd6988a0c4eaa3be7708f0b3df3b00d4fa8b36d09f", "41e25bb9f08505f516b7471bf8f283ea7a4c716d3a01c76789b02e23a843c547", "4963fd68e47ece021b803cab816e2893603d85044642d71a46c94997146a87e1", "39ce085e0a43dda1ade9dad53c7c6f0a7572f7f0e83babb11e38c140c21ed1e1", "7e76b82232df5cd31b869e22d5afe4c7ee88fca4a34b9a8d45fe6961ce00248e", "9b65978e121316c3d7b458f681633e6ca1d98c4194519e581b5ef83b2d92b28b", "7209fdb789d07ba847f9651edf1d25c523cf0dc6cb2458ad6f02089bca6ddf45", "de1870d93310761011dd3c363d6ba61dea0d26c6516907837e6b4ef1c192cb94", "358aa944d2a2d1795d5ae89bc83da0366a16d21eeead221c23e8355cbd614297", "d3d530d984155a55217f83910d23e8ace9ee9d9fa99800022d3f9126f0f09090", "e36bab5a7a85ac77917ef74fcd06049789c7406f09e9e86368c777901109c6f7", "d104646648f322eb90dd4bd78d8d1475fe5203b24b55b877218f92a8c3d43f76", "36458b3c9ef34794acba80130857894d9b141e2c9b65704ddeb26756a26d2438", "3f0fa272659994bafd1925b6e8c7272325c955cbb60901cab9d88bb50cc5c12d", "42d89d940c03417b01b71c097d9c71ea51baea2d1f62f97d6b9307117c4d7332", "df3cca7db7f816cdd14170962f177cfa58ccda4c3d8574fb5233916fce603722", "b3cfc7b2dbdaa6a800d5a6d7d27018648c27e4e3312c019feb2bbfffc42db151", "06523f5a9e5e50ceb62d922387740923c4b7faf02f8da6af01cb2d8a619d33fa", "25d87fdfebd9a3c2b6bb61b01cf27d7fcd05354f5e6729169dfaab08dcc738b4", "6b0873efc79b2d1a4f9e4b48554e2aab901f71d29ec43857fb7e2a2845eea46a", "141d56de1af0eaf25cc75f04e7f696c47d61a60207d300c8fb0af609e4cb9122", "baf9b0b352a32794f3edd291d378dc68e957a14b4c16b9d91e073ab86b2a046e", "36a51f42b206e78cf687677fa261ea74a195439e31bfb58d4e51757ab6c795c8", "e4a5c74d2f60bae7e246cc599f405d3416c87722b9057effce6be4f10ee44c32", "1aa44a34d0ee80a1fe755d55530f7d2d1bb9baff3f85fddaf19b69db75a77731", "0ba283d8f3005f1221d8b0fab8f3babb9adffce5598f59da2d54d47b97d91535", "242bab30abfec084d9698d3a1bbe234174bd2d9bfdc70bd9fce3a50907ee5ff6", "e595cb7a290338aee8ed4a3c17cfd31864ebe174081e5d402959afc0f02fa6e5", "04672b060d134483e165d0a7124603e2eebb36cd4b0b64f860d5520fb3bcfc67", "b87a8053fcdb06677d39d72e98beb5001fd0bd87fad8d5a5fe5b499b0aeb693c", "69d74bc1bd7f3f25c2dcf121f683cf06f9c5472e09bbee27a19c57983afa33f2", "3deab3a4bf7f549e7d28487bdfc929ad944b822df8593fedf2a2fbbc341a6224", "ca06322c4ec38155f449937dafc7c117e550559bc6dea248cb779ab1687c9d60", "57f335de959eb6fcfcd6b22a276dfe4eedd63af5983ac315932533f76b8b6664", "daa85d23fff37f62a94c889a46d987e5a31651eaa80faebe58401b3e14021e69", "44fbde893ad4a54a5ab15ee2a96c894aa5c07aae60a8ec5ff4000b6b56745b70", "4b1bacf0cdde1a5cb8466a05239e421fa629d6020ff5eca048a525a13620b934", "f1309539434b0a05f5196aa3ffcab2353001f297aecf5f89a8b643dfce87e8f6", "5defb3c113456c82abeca599b6afc7ca1cf41a94331ed1049533e30f1e25870e", "73044f71f9420aa9721bd685d6da3f008a1993bb34198ee8d782bc227d298007", "a46416be672313ddfcb180a0fd29f62b49e61e07271f08558f48c0a20e9d748d", "e899a5ff8aa1c8a8d0be24d414a77a6af0ec44c0c604a3db283201f6de2ca1c0"]);
+get("pay-confirm").addEventListener("click",async()=>{
+  const v=get("pay-last5").value.trim().toUpperCase();
+  if(!v){ get("pay-error").textContent="請輸入解鎖碼。"; return; }
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));
+  const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(!CODE_HASHES.has(hex)){ get("pay-error").textContent="解鎖碼不正確，請確認後再試，或向老師索取。"; return; }
   get("pay-error").textContent="";
   try{ localStorage.setItem(UNLOCK_KEY,"1"); localStorage.setItem(LAST5_KEY,v); }catch(e){}
   applyUnlock();
