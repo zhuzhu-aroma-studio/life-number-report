@@ -471,7 +471,7 @@ get("copy").addEventListener("click",async()=>{
 });
 
 /* ===== 付費牆解鎖（匯款後自助流程，狀態存 localStorage） ===== */
-const UNLOCK_KEY="lnp_unlocked_v1", LAST5_KEY="lnp_last5_v1";
+const UNLOCK_KEY="lnp_unlocked_v2", LAST5_KEY="lnp_code_v2";
 function applyUnlock(){
   document.body.classList.add("unlocked");
   const pl=get("pay-locked"), pu=get("pay-unlocked");
